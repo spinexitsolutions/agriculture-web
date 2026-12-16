@@ -9,3 +9,4 @@ uploads/*
 marketing/reel/assets/
 marketing/reel/frames/
 marketing/reel/out/
+.vercel
