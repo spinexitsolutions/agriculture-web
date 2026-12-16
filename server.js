@@ -14,7 +14,8 @@ const { defaults, PRESETS, SECTION_LABELS, COLLECTIONS } = require('./lib/defaul
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
-const UPLOADS = process.env.UPLOAD_DIR || path.join(ROOT, 'uploads');
+// On Vercel the code folder is read-only, so data and uploads live in /tmp (temporary).
+const UPLOADS = process.env.UPLOAD_DIR || (process.env.VERCEL ? '/tmp/bhoomi-uploads' : path.join(ROOT, 'uploads'));
 fs.mkdirSync(UPLOADS, { recursive: true });
 
 auth.ensureAdmin();
@@ -818,8 +819,13 @@ app.get('*', (req, res) => {
   res.status(status).type('html').send(html);
 });
 
-app.listen(PORT, () => {
-  console.log(`\n  🌾 Bhoomi is running`);
-  console.log(`     Website: http://localhost:${PORT}`);
-  console.log(`     Admin:   http://localhost:${PORT}/admin\n`);
-});
+// Vercel imports the app as a serverless function; locally we start a server.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`\n  🌾 Bhoomi is running`);
+    console.log(`     Website: http://localhost:${PORT}`);
+    console.log(`     Admin:   http://localhost:${PORT}/admin\n`);
+  });
+}
+
+module.exports = app;
